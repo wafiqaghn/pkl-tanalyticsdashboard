@@ -1,0 +1,37 @@
+{
+	"name": "pkl-tanalyticsdashboard",
+	"version": "1.0.0",
+	"description": "",
+	"type": "module",
+	"main": "index.html",
+	"scripts": {
+		"dev": "vite",
+		"build": "vite build",
+		"preview": "vite preview",
+		"lint": "biome lint .",
+		"format": "biome format --write .",
+		"check": "biome check .",
+		"check:write": "biome check --write ."
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/wafiqaghn/pkl-tanalyticsdashboard.git"
+	},
+	"keywords": [],
+	"author": "",
+	"license": "ISC",
+	"bugs": {
+		"url": "https://github.com/wafiqaghn/pkl-tanalyticsdashboard/issues"
+	},
+	"homepage": "https://github.com/wafiqaghn/pkl-tanalyticsdashboard#readme",
+	"devDependencies": {
+		"@biomejs/biome": "2.5.14",
+		"@vitejs/plugin-react": "^6.1.1",
+		"vite": "^8.3.1"
+	},
+	"dependencies": {
+		"framer-motion": "^13.4.4",
+		"react": "^19.3.0",
+		"react-dom": "^19.3.0"
+	}
+}
