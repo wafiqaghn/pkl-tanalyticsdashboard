@@ -1,4 +1,5 @@
 import { useState } from "react";
+import "./DatePicker.css";
 
 const WEEKDAYS = ["S", "S", "R", "K", "J", "S", "M"];
 const DAYS = Array.from({ length: 35 }, (_, index) => {
@@ -6,12 +7,6 @@ const DAYS = Array.from({ length: 35 }, (_, index) => {
 	if (index > 33) return { day: index - 33, muted: true, key: `next-${index}` };
 	return { day: index - 2, muted: false, key: `day-${index - 2}` };
 });
-
-const styles = `
-.dp{width:100%;max-width:380px;padding:20px;border-radius:16px;background:#0e1421;color:#fdfdff;font:14px Manrope,'Plus Jakarta Sans',sans-serif;box-shadow:0 1px 15px #0004;border:1px solid #242e3d}
-.dp__month{display:flex;align-items:center;justify-content:space-between;margin-bottom:17px}.dp__month strong{font-size:17px;font-weight:700}.dp__nav{border:0;background:transparent;color:#a2a8b1;font-size:24px;cursor:pointer;width:32px;height:32px;border-radius:8px}.dp__nav:hover{background:#ffffff12;color:white}
-.dp__week,.dp__days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));justify-items:center;gap:4px}.dp__week{margin-bottom:8px;color:#a2a8b1;font-size:12px;font-weight:700}.dp__day{width:36px;height:36px;border:0;border-radius:10px;background:transparent;color:#fff;font:400 15px Manrope,sans-serif;cursor:pointer}.dp__day:hover{background:#ffffff14}.dp__day--muted{color:#697381}.dp__day--selected{background:#3c5793;color:#fdfdff}.dp__footer{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}.dp__button{min-width:110px;padding:10px 16px;border:0;border-radius:8px;background:transparent;color:#fff;font:700 14px Manrope,sans-serif;cursor:pointer}.dp__button--apply{background:#14203a}.dp__button:hover{filter:brightness(1.25)}
-`;
 
 export default function DatePicker({ className = "", onApply }) {
 	const [selected, setSelected] = useState(22);
@@ -26,7 +21,6 @@ export default function DatePicker({ className = "", onApply }) {
 			className={`dp${className ? ` ${className}` : ""}`}
 			data-node-id="291:18650"
 		>
-			<style>{styles}</style>
 			<div className="dp__month">
 				<button
 					className="dp__nav"

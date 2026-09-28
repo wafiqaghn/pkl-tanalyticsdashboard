@@ -1,4 +1,5 @@
 import { motion, useReducedMotion } from "framer-motion";
+import "./AnimasiHorizontal.css";
 
 const DATA = [
 	{
@@ -35,12 +36,6 @@ const DATA = [
 			"Kinerja layanan berada pada tingkat moderat dengan beberapa indikator yang perlu ditindaklanjuti.",
 	},
 ];
-
-const css = `
-.ah{width:100%;min-width:0;overflow:hidden;position:relative;height:265px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 2%,#000 98%,transparent);mask-image:linear-gradient(90deg,transparent,#000 2%,#000 98%,transparent)}.ah__track{display:flex;align-items:center;width:max-content;padding:18px 4px;will-change:transform}.ah__group{display:flex;align-items:center;gap:18px;flex:none;padding-right:18px}.ah__card{position:relative;width:445px;min-height:218px;flex:none;padding:16px 18px;border:1px solid rgba(183,77,77,.74);border-radius:16px;background:linear-gradient(140deg,rgba(75,14,20,.79),rgba(16,14,21,.94));backdrop-filter:blur(9px);box-shadow:0 7px 26px #0006;color:#fffbfb}.ah__card--watch,.ah__card--moderate{border-color:#bba627;background:linear-gradient(140deg,rgba(68,58,7,.8),rgba(22,20,10,.96))}.ah__title{font:700 22px Poppins,'Plus Jakarta Sans',sans-serif;margin:0 0 14px}.ah__body{display:grid;grid-template-columns:minmax(0,1fr) 120px;align-items:center;gap:12px}.ah__block h3{font:500 14px 'Plus Jakarta Sans',sans-serif;margin:0 0 8px;color:#fff}.ah__block ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}.ah__block li{display:flex;justify-content:space-between;gap:10px;font:600 12px 'Plus Jakarta Sans',sans-serif}.ah__block li span:last-child{color:#ff5b60}.ah__block--score{text-align:center}.ah__gauge{position:relative;width:106px;height:72px;margin:auto}.ah__gauge svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.ah__gauge-track,.ah__gauge-value{fill:none;stroke-linecap:round;stroke-width:12}.ah__gauge-track{stroke:rgba(255,255,255,.2)}.ah__gauge-value{stroke:#ff3030;stroke-dasharray:105 190;filter:drop-shadow(0 0 4px rgba(255,50,60,.35))}.ah__card--watch .ah__gauge-value,.ah__card--moderate .ah__gauge-value{stroke:#ff7a22}.ah__score{position:absolute;top:37%;width:100%;font:500 24px Roboto,Arial,sans-serif}.ah__outof{font:9px Roboto,Arial,sans-serif;color:#e6dfe0}.ah__status{font:600 13px Poppins,sans-serif;color:#ffd8d8;margin-top:-3px}.ah__card--watch .ah__status,.ah__card--moderate .ah__status{color:#f5e9aa}.ah__summary{margin:8px 0 0;padding-top:7px;border-top:1px solid #ffffff3d;font-size:10px;line-height:1.35;color:#f0e8e9}
-@media(max-width:600px){.ah__card{width:340px;transform:scale(.9);transform-origin:left center}.ah{height:230px}}
-@media(prefers-reduced-motion:reduce){.ah__track{will-change:auto}}
-`;
 
 function MetricCard({ item, index }) {
 	return (
@@ -120,7 +115,6 @@ export default function AnimasiHorizontal({
 			data-node-id="294:12890"
 			aria-label="Animasi horizontal analitik"
 		>
-			<style>{css}</style>
 			<motion.div
 				className="ah__track"
 				animate={reduceMotion ? undefined : { x: ["0%", "-50%"] }}
