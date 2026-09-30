@@ -2,12 +2,13 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import DesignGallery from "./components/DesignGallery.jsx";
 import "./global.css";
+import "./styles/tokens.css";
 
 function App() {
 	return (
-		<main className="app-shell">
+		<div className="app-shell">
 			<DesignGallery />
-		</main>
+		</div>
 	);
 }
 
