@@ -1,0 +1,17 @@
+.fix {
+	--space-1: 4px;
+	--space-2: 8px;
+	--space-3: 12px;
+	--space-4: 16px;
+	--space-5: 20px;
+	--space-6: 24px;
+	--canvas-padding: 40px;
+	--panel-padding: var(--space-5);
+	--card-padding: var(--space-4);
+	--compact-padding: 14px;
+	--section-gap: var(--space-6);
+	--grid-gap: var(--space-4);
+	--radius-card: 16px;
+	--radius-panel: 24px;
+	--radius-risk: 32px;
+}

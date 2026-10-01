@@ -1,0 +1,41 @@
+.indonesia-map {
+	position: absolute;
+	left: 640px;
+	top: 120px;
+	width: 1200px;
+	height: 480px;
+	isolation: isolate;
+}
+.indonesia-map__glow {
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background: radial-gradient(ellipse at center, transparent 48%, #070c18 100%);
+}
+.indonesia-map__svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+}
+.indonesia-map__provinces path {
+	fill: #9aafce;
+	stroke: #263243;
+	stroke-width: 0.85px;
+	stroke-linejoin: round;
+	vector-effect: non-scaling-stroke;
+}
+.indonesia-map__marker {
+	overflow: visible;
+	pointer-events: none;
+}
+.indonesia-map__marker-inner {
+	position: relative;
+	width: 24px;
+	height: 24px;
+}
+@media (prefers-reduced-motion: reduce) {
+	.indonesia-map__marker-inner {
+		animation: none;
+	}
+}

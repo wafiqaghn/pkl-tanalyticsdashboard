@@ -1,97 +1,164 @@
 .dp {
-	width: 100%;
-	max-width: 380px;
-	padding: 20px;
-	border-radius: 16px;
-	background: #0e1421;
-	color: #fdfdff;
-	font:
-		14px Manrope,
-		"Plus Jakarta Sans",
-		sans-serif;
-	box-shadow: 0 1px 15px #0004;
-	border: 1px solid #242e3d;
+  width: 100%;
+  max-width: 380px;
+  padding: var(--panel-padding, 20px);
+  border-radius: 16px;
+  background: #0e1421;
+  color: #fdfdff;
+  font:
+    14px Manrope,
+    "Plus Jakarta Sans",
+    sans-serif;
+  box-shadow: 0 1px 15px #0004;
+  border: 1px solid #242e3d;
 }
 .dp__month {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	margin-bottom: 17px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-4, 16px);
 }
 .dp__month strong {
-	font-size: 17px;
-	font-weight: 700;
+  font-size: 17px;
+  font-weight: 700;
 }
 .dp__nav {
-	border: 0;
-	background: transparent;
-	color: #a2a8b1;
-	font-size: 24px;
-	cursor: pointer;
-	width: 32px;
-	height: 32px;
-	border-radius: 8px;
+  border: 0;
+  background: transparent;
+  color: #a2a8b1;
+  font-size: 24px;
+  cursor: pointer;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
 }
 .dp__nav:hover {
-	background: #ffffff12;
-	color: white;
+  background: #ffffff12;
+  color: white;
 }
 .dp__week,
 .dp__days {
-	display: grid;
-	grid-template-columns: repeat(7, minmax(0, 1fr));
-	justify-items: center;
-	gap: 4px;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  justify-items: center;
+  gap: 4px;
 }
 .dp__week {
-	margin-bottom: 8px;
-	color: #a2a8b1;
-	font-size: 12px;
-	font-weight: 700;
+  margin-bottom: 8px;
+  color: #a2a8b1;
+  font-size: 12px;
+  font-weight: 700;
 }
 .dp__day {
-	width: 36px;
-	height: 36px;
-	border: 0;
-	border-radius: 10px;
-	background: transparent;
-	color: #fff;
-	font:
-		400 15px Manrope,
-		sans-serif;
-	cursor: pointer;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #fff;
+  font:
+    400 15px Manrope,
+    sans-serif;
+  cursor: pointer;
 }
 .dp__day:hover {
-	background: #ffffff14;
+  background: #ffffff14;
 }
 .dp__day--muted {
-	color: #697381;
+  color: #697381;
 }
 .dp__day--selected {
-	background: #3c5793;
-	color: #fdfdff;
+  background: #3c5793;
+  color: #fdfdff;
+}
+.dp__modes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 12px;
+  border: 1px solid #242e3d;
+  border-radius: 8px;
+  background: #090e18;
+}
+.dp__mode,
+.dp__month-option {
+  min-width: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #aeb8c9;
+  font: inherit;
+  cursor: pointer;
+}
+.dp__mode {
+  padding: 8px 6px;
+}
+.dp__mode[aria-pressed="true"],
+.dp__month-option[aria-pressed="true"] {
+  background: #263a5e;
+  color: #fff;
+}
+.dp__months {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 4px 0;
+}
+.dp__month-option {
+  min-height: 42px;
+  padding: 6px;
+  text-transform: capitalize;
+}
+.dp__mode:hover,
+.dp__month-option:hover {
+  background: #ffffff14;
+  color: #fff;
+}
+.dp__mode[aria-pressed="true"]:hover,
+.dp__month-option[aria-pressed="true"]:hover {
+  background: #314b78;
+}
+.dp__mode:focus-visible,
+.dp__month-option:focus-visible {
+  outline: 2px solid #77e8f5;
+  outline-offset: 2px;
 }
 .dp__footer {
-	display: flex;
-	justify-content: flex-end;
-	gap: 10px;
-	margin-top: 22px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: var(--space-5, 20px);
 }
 .dp__button {
-	min-width: 110px;
-	padding: 10px 16px;
-	border: 0;
-	border-radius: 8px;
-	background: transparent;
-	color: #fff;
-	font:
-		700 14px Manrope,
-		sans-serif;
-	cursor: pointer;
+  min-width: 110px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #fff;
+  font:
+    700 14px Manrope,
+    sans-serif;
+  cursor: pointer;
 }
 .dp__button--apply {
-	background: #14203a;
+  background: #14203a;
+}
+.dp__button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
 }
 .dp__button:hover {
-	filter: brightness(1.25);
+  filter: brightness(1.25);
+}
+
+.dp__hint {
+  color: #aeb8c9;
+  font-size: 12px;
+  margin: 0 0 12px;
+}
+.dp__day:disabled {
+  cursor: default;
+  background: transparent;
 }

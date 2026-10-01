@@ -1,3 +1,4 @@
+import { normalizeStatus, STATUS_LABELS } from "../lib/dashboardViewModel.js";
 import "./StatusIndicator.css";
 
 const ICONS = {
@@ -15,23 +16,15 @@ export default function StatusIndicator({
 	label,
 	style,
 }) {
-	const normalizedStatus = status.toLowerCase();
+	const normalizedStatus = normalizeStatus(status);
 	const indicatorType = type ?? "icon";
-	const statusLabels = {
-		healthy: "Sehat",
-		watch: "Perlu dipantau",
-		moderate: "Perlu dipantau",
-		critical: "Kritis",
-	};
 
 	if (indicatorType === "circle" || indicatorType === "triangle") {
 		return (
 			<span
 				className={`status-indicator status-indicator--${indicatorType} status-indicator--${normalizedStatus}${className ? ` ${className}` : ""}`}
 				role="img"
-				aria-label={
-					label ?? `Status ${statusLabels[normalizedStatus] ?? status}`
-				}
+				aria-label={label ?? `Status ${STATUS_LABELS[normalizedStatus]}`}
 				style={style}
 			/>
 		);
@@ -42,7 +35,9 @@ export default function StatusIndicator({
 			className={`status-indicator status-indicator--icon${className ? ` ${className}` : ""}`}
 			data-node-id="134:947"
 			role="img"
-			aria-label={variant === "Default" ? "Status normal" : "Status alternatif"}
+			aria-label={
+				label ?? (variant === "Default" ? "Status normal" : "Status alternatif")
+			}
 			style={style}
 		>
 			<img

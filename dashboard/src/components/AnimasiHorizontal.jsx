@@ -1,47 +1,18 @@
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { useLayoutEffect, useRef, useState } from "react";
+import { DEMO_ALERTS } from "../data/dashboardDemo.js";
+import useMotionPreference from "../hooks/useMotionPreference.js";
+import { normalizeStatus } from "../lib/dashboardViewModel.js";
+import HealthGauge from "./HealthGauge.jsx";
 import "./AnimasiHorizontal.css";
 
-const DATA = [
-	{
-		city: "Banda Aceh",
-		register: "12%",
-		provisioning: "8%",
-		pi: "35%",
-		productivity: "45%",
-		score: "20",
-		status: "Critical",
-		summary:
-			"Register meningkat 25% sementara Provisioning turun 86% dan PI terlambat 86%. Kondisi ini mengindikasikan risiko penumpukan backlog dan keterlambatan operasional.",
-	},
-	{
-		city: "Piyungan",
-		register: "9%",
-		provisioning: "14%",
-		pi: "28%",
-		productivity: "51%",
-		score: "42",
-		status: "Watch",
-		summary:
-			"Provisioning mulai membaik, tetapi produktivitas teknisi dan penyelesaian register masih perlu dipantau.",
-	},
-	{
-		city: "Banguntapan",
-		register: "7%",
-		provisioning: "11%",
-		pi: "31%",
-		productivity: "48%",
-		score: "56",
-		status: "Moderate",
-		summary:
-			"Kinerja layanan berada pada tingkat moderat dengan beberapa indikator yang perlu ditindaklanjuti.",
-	},
-];
-
-function MetricCard({ item, index }) {
+function MetricCard({ item, index, reduceMotion, duplicate }) {
 	return (
 		<motion.article
-			className={`ah__card ah__card--${item.status.toLowerCase()}`}
-			initial={{ opacity: 0, x: 12 }}
+			aria-hidden={duplicate || undefined}
+			inert={duplicate || undefined}
+			className={`ah__card ah__card--${normalizeStatus(item.status)}`}
+			initial={reduceMotion ? false : { opacity: 0, x: 12 }}
 			animate={{ opacity: 1, x: 0 }}
 			transition={{ delay: index * 0.08, duration: 0.35 }}
 		>
@@ -52,48 +23,33 @@ function MetricCard({ item, index }) {
 					<ul>
 						<li>
 							<span>Register</span>
-							<span>{item.register} ↓</span>
+							<span>{item.register ?? "—"} ↓</span>
 						</li>
 						<li>
 							<span>Provisioning</span>
-							<span>{item.provisioning} ↓</span>
+							<span>{item.provisioning ?? "—"} ↓</span>
 						</li>
 						<li>
 							<span>PI</span>
-							<span>{item.pi} ↑</span>
+							<span>{item.pi ?? "—"} ↑</span>
 						</li>
 						<li>
 							<span>Tech. Prod.</span>
-							<span>{item.productivity} ↑</span>
+							<span>{item.productivity ?? "—"} ↑</span>
 						</li>
 					</ul>
 				</div>
 				<div className="ah__block ah__block--score">
 					<h3>Health Score</h3>
-					<div className="ah__gauge">
-						<svg
-							viewBox="0 0 150 100"
-							role="img"
-							aria-label={`Health score ${item.score} dari 100`}
-						>
-							<path
-								className="ah__gauge-track"
-								d="M 15 88 A 60 60 0 1 1 135 88"
-							/>
-							<path
-								className="ah__gauge-value"
-								d="M 15 88 A 60 60 0 0 1 44 37"
-							/>
-						</svg>
-						<div className="ah__score">
-							{item.score}
-							<span className="ah__outof"> /100</span>
-						</div>
-					</div>
-					<div className="ah__status">{item.status}</div>
+					<HealthGauge score={item.score} status={item.status} compact />
 				</div>
 			</div>
-			<p className="ah__summary">{item.summary}</p>
+			<p className="ah__summary">
+				{item.explanationSource === "demo" && (
+					<span className="explanation-label">Penjelasan demo · </span>
+				)}
+				{item.summary ?? "Penjelasan belum tersedia."}
+			</p>
 		</motion.article>
 	);
 }
@@ -102,40 +58,92 @@ export default function AnimasiHorizontal({
 	className = "",
 	variant = "Default",
 	duration = 25,
+	items = DEMO_ALERTS,
 }) {
-	const reduceMotion = useReducedMotion();
-	const data = variant === "Variant2" ? [...DATA].reverse() : DATA;
-	const repeated = [
-		{ id: "first", items: data },
-		{ id: "duplicate", items: data },
-	];
+	const reduceMotion = useMotionPreference();
+	const [copies, setCopies] = useState(1);
+	const viewport = useRef(null);
+	const data = variant === "Variant2" ? [...items].reverse() : items;
+	const manual = reduceMotion || data.length < 2 || duration <= 0;
+	const itemCount = data.length;
+	useLayoutEffect(() => {
+		const element = viewport.current;
+		const measure = () => {
+			const card = element.querySelector(".ah__card");
+			const group = element.querySelector(".ah__group");
+			if (!card || !group || !itemCount) return;
+			const stride =
+				card.offsetWidth + Number.parseFloat(getComputedStyle(group).gap);
+			setCopies(
+				Math.max(1, Math.ceil(element.clientWidth / (itemCount * stride))),
+			);
+		};
+		measure();
+		const observer = new ResizeObserver(measure);
+		observer.observe(element);
+		return () => observer.disconnect();
+	}, [itemCount]);
+	const cycle = Array.from({ length: manual ? 1 : copies }, (_, copy) =>
+		data.map((item, index) => ({ item, index, copy })),
+	).flat();
+	function handleScrollKey(event) {
+		if (!manual) return;
+		const element = viewport.current;
+		const targets = {
+			Home: 0,
+			End: element.scrollWidth,
+			ArrowLeft: element.scrollLeft - 200,
+			ArrowRight: element.scrollLeft + 200,
+		};
+		if (Object.hasOwn(targets, event.key)) {
+			event.preventDefault();
+			element.scrollLeft = targets[event.key];
+		}
+	}
 	return (
 		<section
-			className={`ah${className ? ` ${className}` : ""}`}
-			data-node-id="294:12890"
+			className={`ah${manual ? " ah--manual" : ""}${className ? ` ${className}` : ""}`}
 			aria-label="Animasi horizontal analitik"
 		>
-			<motion.div
-				className="ah__track"
-				animate={reduceMotion ? undefined : { x: ["0%", "-50%"] }}
-				transition={
-					reduceMotion
-						? undefined
-						: { duration, ease: "linear", repeat: Infinity }
+			<section
+				className="ah__viewport"
+				ref={viewport}
+				onKeyDown={handleScrollKey}
+				tabIndex={manual && data.length ? 0 : undefined}
+				aria-label={
+					manual
+						? "Daftar alert, geser horizontal untuk membaca"
+						: "Alert bergulir"
 				}
 			>
-				{repeated.map(({ id, items }) => (
-					<div className="ah__group" key={id} aria-hidden={id === "duplicate"}>
-						{items.map((item, index) => (
-							<MetricCard
-								item={item}
-								index={index}
-								key={`${item.city}-${id}`}
-							/>
+				{data.length === 0 ? (
+					<p className="animation-empty">Belum ada alert.</p>
+				) : (
+					<div
+						className="ah__track"
+						style={{ "--marquee-duration": `${duration}s` }}
+					>
+						{["first", "duplicate"].map((group) => (
+							<div
+								className="ah__group"
+								key={group}
+								aria-hidden={group === "duplicate"}
+								inert={group === "duplicate"}
+							>
+								{cycle.map(({ item, index, copy }) => (
+									<MetricCard
+										item={item}
+										index={index}
+										reduceMotion={reduceMotion}
+										duplicate={copy > 0}
+										key={`${item.id}-${copy}`}
+									/>
+								))}
+							</div>
 						))}
 					</div>
-				))}
-			</motion.div>
+				)}
+			</section>
 		</section>
 	);
 }

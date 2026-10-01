@@ -61,14 +61,13 @@
 		animation: none;
 	}
 }
-.status-indicator {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	flex: none;
-}
 .status-indicator--icon img {
 	display: block;
 	width: 19px;
 	height: 19px;
+}
+
+.status-indicator--unavailable {
+	--status-color: #8792a5;
+	animation: none;
 }
