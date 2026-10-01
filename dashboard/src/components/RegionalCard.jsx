@@ -56,7 +56,7 @@ export default function RegionalCard({ item, compact = false, domain }) {
             </section>
             <p className="av-card__summary av-finance-explanation">
               {item.explanationSource === "demo" && (
-                <span className="explanation-label">Penjelasan demo · </span>
+                <span className="explanation-label">Penjelasan demo· </span>
               )}
               {item.summary ?? "Penjelasan belum tersedia."}
             </p>

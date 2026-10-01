@@ -235,7 +235,7 @@ test("finance cards retain score gauge and demo explanation", async ({
     card.locator(".av-finance-score .health-gauge__status"),
   ).toBeVisible();
   await expect(card.locator(".explanation-label")).toHaveText(
-    "Penjelasan demo · ",
+    "Penjelasan demo·",
   );
   const explanation = card.locator(
     ".av-finance-score + .av-finance-explanation",

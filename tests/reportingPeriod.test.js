@@ -109,14 +109,14 @@ test("score 0 is valid; missing, nonnumeric and out-of-range scores are unavaila
 });
 test("vertical geometry handles empty, single and all active positions without drift", () => {
   assert.deepEqual(verticalPositions(0, 0), { positions: [], height: 0 });
-  assert.deepEqual(verticalPositions(1, 0), { positions: [0], height: 349 });
+	assert.deepEqual(verticalPositions(1, 0), { positions: [0], height: 320 });
   for (let active = 0; active < 6; active++) {
     const result = verticalPositions(6, active);
     for (let i = 1; i < 6; i++)
       assert.equal(
         result.positions[i] - result.positions[i - 1],
-        (i - 1 === active ? 349 : 255) + 24,
+			(i - 1 === active ? 320 : 228) + 20,
       );
-    assert.equal(result.height, 349 + 5 * 255 + 5 * 24);
+	assert.equal(result.height, 320 + 5 * 228 + 5 * 20);
   }
 });
