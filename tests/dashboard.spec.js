@@ -156,13 +156,6 @@ test("finance metrics show demo material values with three comparisons", async (
   const material = panel.locator(".fix__quick--material");
   await expect(material.locator("caption")).toContainText("Nilai Material");
   await expect(material.locator("caption")).toContainText("Data demo");
-  await expect(material.locator("thead th")).toHaveText([
-    "Jenis",
-    "Nilai",
-    "vs kemarin",
-    "vs minggu lalu",
-    "vs bulan lalu",
-  ]);
   await expect(material.locator("tbody tr")).toHaveCount(3);
   await expect(material.locator("tbody tr").nth(0).locator("th")).toHaveText(
     "Nilai Pengambilan Material",
@@ -202,29 +195,29 @@ test("finance cards retain score gauge and demo explanation", async ({
     "Revenue",
     "Gross Profit",
     "COGS",
-    "Net Income",
     "Finance Score",
   ]);
   const tileGeometry = await card.evaluate((element) => {
     const revenue = element.querySelector(".av-finance-tile:nth-child(1)");
     const grossProfit = element.querySelector(".av-finance-tile:nth-child(2)");
+    const cogs = element.querySelector(".av-finance-tile:nth-child(3)");
     const score = element.querySelector(".av-finance-score");
     const revenueBox = revenue.getBoundingClientRect();
     const grossProfitBox = grossProfit.getBoundingClientRect();
+    const cogsBox = cogs.getBoundingClientRect();
     const scoreBox = score.getBoundingClientRect();
     return {
-      firstRowWidth: revenueBox.width + grossProfitBox.width,
-      gap: grossProfitBox.left - revenueBox.right,
+      revenueWidth: revenueBox.width,
+      grossProfitLeft: grossProfitBox.left,
       scoreWidth: scoreBox.width,
       scoreLeft: scoreBox.left,
-      firstColumnLeft: revenueBox.left,
+      scoreTop: scoreBox.top,
+      cogsTop: cogsBox.top,
     };
   });
-  expect(tileGeometry.scoreLeft).toBeCloseTo(tileGeometry.firstColumnLeft, 0);
-  expect(tileGeometry.scoreWidth).toBeCloseTo(
-    tileGeometry.firstRowWidth + tileGeometry.gap,
-    0,
-  );
+  expect(tileGeometry.scoreLeft).toBeCloseTo(tileGeometry.grossProfitLeft, 0);
+  expect(tileGeometry.scoreTop).toBeCloseTo(tileGeometry.cogsTop, 0);
+  expect(tileGeometry.scoreWidth).toBeCloseTo(tileGeometry.revenueWidth, 0);
   await expect(
     card.getByRole("heading", { name: "Finance Score" }),
   ).toBeVisible();
