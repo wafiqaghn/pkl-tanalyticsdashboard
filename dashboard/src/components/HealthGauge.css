@@ -1,95 +1,137 @@
 .health-gauge {
-	position: relative;
-	width: 126px;
-	height: 124px;
-	color: var(--gauge-text, #ffd8d8);
-	--gauge-color: #ff4b50;
-	--gauge-text: #ffd8d8;
-	--gauge-tint: transparent;
-	padding: 6px 4px 0;
-	border-radius: 16px;
-	background: var(--gauge-tint);
+  position: relative;
+  width: 126px;
+  height: 124px;
+  color: var(--gauge-text, #ffd8d8);
+  --gauge-color: #ff4b50;
+  --gauge-text: #ffd8d8;
+  --gauge-tint: transparent;
+  padding: 6px 4px 0;
+  border-radius: 16px;
+  background: var(--gauge-tint);
 }
 .health-gauge--compact {
-	width: 106px;
-	height: 96px;
+  width: 106px;
+  height: 96px;
 }
 .health-gauge--watch,
 .health-gauge--moderate {
-	color: var(--gauge-text);
+  color: var(--gauge-text);
 }
 .health-gauge--healthy {
-	--gauge-color: #44eb79;
+  --gauge-color: #44eb79;
 }
 .health-gauge--unavailable {
-	color: var(--gauge-text);
+  color: var(--gauge-text);
 }
 .health-gauge svg {
-	display: block;
-	width: 100%;
-	height: auto;
-	overflow: visible;
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
 }
 .health-gauge__track,
 .health-gauge__value {
-	fill: none;
-	stroke-width: 12;
-	stroke-linecap: round;
+  fill: none;
+  stroke-width: 12;
+  stroke-linecap: round;
 }
 .health-gauge__track {
-	stroke: #ffffff33;
+  stroke: #ffffff33;
 }
 .health-gauge__value {
-	stroke: var(--gauge-color);
+  stroke: var(--gauge-color);
 }
 .health-gauge__score {
-	position: absolute;
-	top: 38px;
-	width: 100%;
-	text-align: center;
-	font-family: Roboto, Arial, sans-serif;
+  position: absolute;
+  top: 44px;
+  width: 100%;
+  text-align: center;
+  font-family: Roboto, Arial, sans-serif;
 }
 .health-gauge__score strong {
-	font-size: 34px;
-	font-weight: 500;
+  font-size: 34px;
+  font-weight: 500;
 }
 .health-gauge__score span {
-	font-size: 10px;
-	margin-left: 2px;
+  font-size: 10px;
+  margin-left: 2px;
 }
 .health-gauge__status {
-	display: block;
-	text-align: center;
-	font-size: 20px;
-	font-weight: 600;
+  display: block;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 600;
 }
 .health-gauge--compact .health-gauge__score {
-	top: 30px;
+  top: 40px;
 }
 .health-gauge--compact .health-gauge__score strong {
-	font-size: 26px;
+  font-size: 26px;
 }
 .health-gauge--compact .health-gauge__status {
-	font-size: 13px;
+  font-size: 13px;
+}
+.health-gauge--bar {
+  display: grid;
+  grid-template-columns: auto minmax(36px, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: auto;
+  min-width: 0;
+  padding: 0;
+  background: transparent;
+}
+.health-gauge__bar-score {
+  white-space: nowrap;
+  font-family: Roboto, Arial, sans-serif;
+}
+.health-gauge--bar .health-gauge__bar-score strong {
+  font-size: 20px;
+  font-weight: 700;
+}
+.health-gauge__bar-score span {
+  margin-left: 2px;
+  font-size: 8px;
+}
+.health-gauge__bar-track {
+  display: block;
+  height: 8px;
+  min-width: 36px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #ffffff30;
+}
+.health-gauge__bar-fill {
+  display: block;
+  width: var(--gauge-fill-percent, 0%);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--gauge-color);
+}
+.health-gauge--bar .health-gauge__status {
+  font-size: 10px;
+  white-space: nowrap;
 }
 
 .health-gauge__value {
-	animation: gauge-reveal 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
-	transition: stroke-dasharray 900ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: gauge-reveal 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: stroke-dasharray 900ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 @keyframes gauge-reveal {
-	from {
-		stroke-dasharray: 0 100;
-		opacity: 0;
-	}
-	to {
-		stroke-dasharray: var(--gauge-fill);
-		opacity: 1;
-	}
+  from {
+    stroke-dasharray: 0 100;
+    opacity: 0;
+  }
+  to {
+    stroke-dasharray: var(--gauge-fill);
+    opacity: 1;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-	.health-gauge__value {
-		animation: none;
-		transition: none;
-	}
+  .health-gauge__value {
+    animation: none;
+    transition: none;
+  }
 }

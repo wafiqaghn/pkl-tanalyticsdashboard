@@ -24,7 +24,7 @@ Do not assign today's clock time to `sourceUpdatedAt`. Fixtures have no verified
 Current card props intentionally preserve display-ready shapes:
 
 - KPI: `{ key, label, value, badge, foot, metric, color, availability }`.
-- Quick/finance metric: `{ key, title, value, delta, label?, negative?, availability }`.
+- Quick/finance metric: `{ key, title, value?, delta?, label?, negative?, materials?: [{ key, title, value, comparisons: [{ period, value }] }], availability }`. The fifth right-side Material tile contains rupiah totals for material issue, material posting, and Intech material, each compared with yesterday, last week, and last month. Current values are illustrative demo data only, with no verified observation timestamp or live source.
 - Region: `{ id, name, status, availability }`.
 - Vertical card: `{ id, regionId, title, sectionTitle, items: [{ label, value, tone, arrow }], score, status, summary, explanationSource }`.
 - Alert card: `{ id, regionId, city, register, provisioning, pi, productivity, score, status, summary, explanationSource }`.
@@ -35,20 +35,20 @@ Vertical repeated slot IDs identify presentation slots, not business records. Ho
 
 ## Data inventory and ownership
 
-| Original structure                                                       | Consumer                     | Classification / future source                                                                         |
-| ------------------------------------------------------------------------ | ---------------------------- | ------------------------------------------------------------------------------------------------------ |
-| KPI                                                                      | Seven headline cards         | Analytics: regional financial/operational observations, approved targets; project counts deferred      |
-| QUICK_METRICS                                                            | Left 3 × 2 grid              | Cleaned operational counts; derived comparisons/productivity after definitions                         |
-| REVENUE                                                                  | Right 2 × 2 grid             | Cleaned regional financial observations; gross profit/deltas calculated if source semantics support it |
-| CLOCK                                                                    | Clock and live/date label    | Presentation time plus future source freshness; never a business table                                 |
-| MAP_MARKERS                                                              | Map indicators               | Region identity/status from data; percentages/shapes frontend presentation                             |
-| riskItems/domainData                                                     | Vertical panels              | Regional analytics plus demo score/narrative; not predictions                                          |
-| DATA                                                                     | Horizontal alerts            | Regional assessments/alerts; provenance required before rule/ML labeling                               |
-| Vertical six slots / marquee copies                                      | Animation infrastructure     | Presentation only, no entities                                                                         |
-| Calendar weekdays/day grid                                               | DatePicker                   | Locale/civil-date generation                                                                           |
-| Status icons/colors/variant labels                                       | Visual primitives            | Presentation only                                                                                      |
-| Inactive KPI_DATA, DISTRICT_DATA, HORIZONTAL_METRICS, inline alert/clock | AnalyticsDashboard prototype | Not source records; do not seed                                                                        |
-| Inactive RegionalKpiOverlay.metrics                                      | Overlay prototype            | Duplicate demo/presentation metadata; do not migrate                                                   |
+| Original structure                                                       | Consumer                                                                | Classification / future source                                                                    |
+| ------------------------------------------------------------------------ | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| KPI                                                                      | Seven headline cards                                                    | Analytics: regional financial/operational observations, approved targets; project counts deferred |
+| QUICK_METRICS                                                            | Left 3 × 2 grid                                                         | Cleaned operational counts; derived comparisons/productivity after definitions                    |
+| REVENUE                                                                  | Right quick: 2 × 3; finance cards: four metric tiles plus Finance Score | Material values and comparisons are demo-only; regional cards retain score and explanation        |
+| CLOCK                                                                    | Clock and live/date label                                               | Presentation time plus future source freshness; never a business table                            |
+| MAP_MARKERS                                                              | Map indicators                                                          | Region identity/status from data; percentages/shapes frontend presentation                        |
+| riskItems/domainData                                                     | Vertical panels                                                         | Regional analytics plus demo score/narrative; not predictions                                     |
+| DATA                                                                     | Horizontal alerts                                                       | Regional assessments/alerts; provenance required before rule/ML labeling                          |
+| Vertical six slots / marquee copies                                      | Animation infrastructure                                                | Presentation only, no entities                                                                    |
+| Calendar weekdays/day grid                                               | DatePicker                                                              | Locale/civil-date generation                                                                      |
+| Status icons/colors/variant labels                                       | Visual primitives                                                       | Presentation only                                                                                 |
+| Inactive KPI_DATA, DISTRICT_DATA, HORIZONTAL_METRICS, inline alert/clock | AnalyticsDashboard prototype                                            | Not source records; do not seed                                                                   |
+| Inactive RegionalKpiOverlay.metrics                                      | Overlay prototype                                                       | Duplicate demo/presentation metadata; do not migrate                                              |
 
 No project objects, finance transactions, tickets, model artifacts, SHAP contributions or imports currently exist.
 
@@ -77,7 +77,7 @@ DashboardPayload = {
   meta: { schemaVersion, mode, asOf, period, comparisonPeriod,
           timezone, sourceUpdatedAt, generatedAt, availability }
 }
-Metric = { key, value|null, unit, comparison|null, target|null, status, availability }
+Metric = { key, value|null, unit, comparison|null, comparisons?: { previousDay: percentage|null, previousWeek: percentage|null, previousMonth: percentage|null }, target|null, status, availability }
 RegionalCard = { id, regionId, domain, metrics[], score|null,
                  status, summary|null, explanationSource }
 RegionStatus = { id, name, status, availability }
@@ -86,6 +86,8 @@ AlertCard = { id, regionId, domain, severity, metrics[], score|null,
 ```
 
 Exact currency values serialize as decimal strings. Presentation labels, ordering, positions, shapes and number formatting remain client-owned. An adapter must bridge this future numeric contract to current view props. Do not claim the demo DTO is already the production wire format.
+
+The Material tile should map sourced API observations into rupiah totals with percentage comparisons for the previous day, week, and month. Until source, observation dates, comparison aggregation rules, and material category definitions are approved, retain explicitly labeled demo values and do not present them as current verified observations.
 
 Invalid parameters → 400; unknown region → 404; valid empty period → 200 with unavailable metrics/empty lists; unavailable database → 503 with a structured code/message/request ID. One response uses one reporting period and consistent source revision. Private data must never enter public caches.
 

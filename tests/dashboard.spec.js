@@ -146,6 +146,116 @@ test("calendar applies a single day and a full month", async ({ page }) => {
   await expect(page.locator(".fix__filter-value")).not.toContainText("to");
 });
 
+test("finance metrics show demo material values with three comparisons", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const panel = page.locator(".fix__right-quick");
+  const tiles = panel.locator(".fix__quick");
+  await expect(tiles).toHaveCount(5);
+  const material = panel.locator(".fix__quick--material");
+  await expect(material.locator("caption")).toContainText("Nilai Material");
+  await expect(material.locator("caption")).toContainText("Data demo");
+  await expect(material.locator("thead th")).toHaveText([
+    "Jenis",
+    "Nilai",
+    "vs kemarin",
+    "vs minggu lalu",
+    "vs bulan lalu",
+  ]);
+  await expect(material.locator("tbody tr")).toHaveCount(3);
+  await expect(material.locator("tbody tr").nth(0).locator("th")).toHaveText(
+    "Nilai Pengambilan Material",
+  );
+  await expect(material.locator("tbody tr").nth(1).locator("th")).toHaveText(
+    "Nilai Posting Material",
+  );
+  await expect(material.locator("tbody tr").nth(2).locator("th")).toHaveText(
+    "Nilai Material Intech",
+  );
+  await expect(material.locator("tbody tr").nth(0).locator("td")).toHaveText([
+    "Rp 12.500.000",
+    "+2.4%",
+    "+1.8%",
+    "+5.2%",
+  ]);
+  await expect(
+    material.locator("tbody tr").nth(1).locator("td").nth(1),
+  ).toHaveClass("is-negative");
+  await expect(material).not.toContainText("meter");
+  const rowCount = await panel.evaluate(
+    (element) => getComputedStyle(element).gridTemplateRows.split(" ").length,
+  );
+  expect(rowCount).toBe(3);
+  const materialOverflows = await material.evaluate(
+    (element) => element.scrollHeight > element.clientHeight + 2,
+  );
+  expect(materialOverflows).toBe(false);
+});
+
+test("finance cards retain score gauge and demo explanation", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const card = page.locator(".fix__right-vertical .av-card--finance").first();
+  await expect(card.locator(".av-finance-tile h3")).toHaveText([
+    "Revenue",
+    "Gross Profit",
+    "COGS",
+    "Net Income",
+    "Finance Score",
+  ]);
+  const tileGeometry = await card.evaluate((element) => {
+    const revenue = element.querySelector(".av-finance-tile:nth-child(1)");
+    const grossProfit = element.querySelector(".av-finance-tile:nth-child(2)");
+    const score = element.querySelector(".av-finance-score");
+    const revenueBox = revenue.getBoundingClientRect();
+    const grossProfitBox = grossProfit.getBoundingClientRect();
+    const scoreBox = score.getBoundingClientRect();
+    return {
+      firstRowWidth: revenueBox.width + grossProfitBox.width,
+      gap: grossProfitBox.left - revenueBox.right,
+      scoreWidth: scoreBox.width,
+      scoreLeft: scoreBox.left,
+      firstColumnLeft: revenueBox.left,
+    };
+  });
+  expect(tileGeometry.scoreLeft).toBeCloseTo(tileGeometry.firstColumnLeft, 0);
+  expect(tileGeometry.scoreWidth).toBeCloseTo(
+    tileGeometry.firstRowWidth + tileGeometry.gap,
+    0,
+  );
+  await expect(
+    card.getByRole("heading", { name: "Finance Score" }),
+  ).toBeVisible();
+  await expect(card.locator(".av-finance-score .health-gauge")).toHaveAttribute(
+    "aria-label",
+    /Finance Score \d+ dari 100/,
+  );
+  await expect(
+    card.locator(".av-finance-score .health-gauge__bar-score strong"),
+  ).toHaveText(/\d+/);
+  await expect(
+    card.locator(".av-finance-score .health-gauge__bar-track"),
+  ).toBeVisible();
+  await expect(
+    card.locator(".av-finance-score .health-gauge__status"),
+  ).toBeVisible();
+  await expect(card.locator(".explanation-label")).toHaveText(
+    "Penjelasan demo · ",
+  );
+  const explanation = card.locator(
+    ".av-finance-score + .av-finance-explanation",
+  );
+  await expect(explanation).toBeVisible();
+  await expect(explanation).not.toBeEmpty();
+  await expect(card.locator(".av-finance-score")).toHaveCSS(
+    "border-bottom-width",
+    "1px",
+  );
+  await expect(explanation).toHaveCSS("border-top-width", "1px");
+});
+
 test("finance dividers are symmetrical", async ({ page }) => {
   await page.goto("/");
   expect(
@@ -154,7 +264,7 @@ test("finance dividers are symmetrical", async ({ page }) => {
       .evaluateAll((items) =>
         items.map((item) => getComputedStyle(item).borderBottomWidth),
       ),
-  ).toEqual(["1px", "1px", "0px", "0px"]);
+  ).toEqual(["1px", "1px", "1px", "1px", "0px"]);
 });
 
 test("reduced motion renders both complete vertical stacks", async ({
@@ -236,6 +346,36 @@ test("finance cards on the right receive status-driven palette variables", async
       ),
     );
   expect(new Set(backgrounds).size).toBeGreaterThan(1);
+});
+
+test("horizontal cards pair their border and surface tint by status", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const palettes = await page
+    .locator(".fix__bottom .ah__group[aria-hidden=false] .ah__card")
+    .evaluateAll((cards) =>
+      cards.map((card) => {
+        const style = getComputedStyle(card);
+        return {
+          status: [...card.classList].find((name) =>
+            name.startsWith("ah__card--"),
+          ),
+          border: style.borderTopColor,
+          tint: style.getPropertyValue("--ah-status-tint").trim(),
+        };
+      }),
+    );
+  const expected = {
+    "ah__card--healthy": ["rgb(68, 235, 121)", "#063d20b8"],
+    "ah__card--watch": ["rgb(245, 197, 66)", "#4a350dcc"],
+    "ah__card--critical": ["rgb(255, 91, 101)", "#4a1019c9"],
+    "ah__card--unavailable": ["rgb(135, 146, 165)", "#202938aa"],
+  };
+  for (const palette of palettes) {
+    expect(palette.border).toBe(expected[palette.status][0]);
+    expect(palette.tint).toBe(expected[palette.status][1]);
+  }
 });
 
 for (const reducedMotion of ["reduce", "no-preference"]) {
