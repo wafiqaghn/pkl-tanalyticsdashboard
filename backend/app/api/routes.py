@@ -1,13 +1,16 @@
 from calendar import monthrange
-from datetime import date, datetime, timezone
+from datetime import date, datetime, time, timedelta, timezone
 from decimal import Decimal
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
+from zoneinfo import ZoneInfo
 from ..core.config import get_settings
 from ..db.session import get_db
-from ..models import Branch, FinancialTransaction, OperationalDaily
+from ..models import Branch, FinancialTransaction, OperationalDaily, Project, Ticket
 from ..services.kpi.finance_service import gross_margin, gross_profit
+from ..services.kpi.assurance_service import ticket_period_metrics
+from ..services.kpi.project_service import project_metrics
 
 router = APIRouter(prefix="/api/v1")
 
@@ -40,10 +43,47 @@ def summary(period: str = Query(...), branch_id: str | None = None, db: Session 
     if branch_id: filters.append(FinancialTransaction.branch_id==branch_id)
     revenue=db.scalar(select(func.sum(FinancialTransaction.amount)).where(*filters, FinancialTransaction.transaction_type=="revenue"))
     cogs=db.scalar(select(func.sum(FinancialTransaction.amount)).where(*filters, FinancialTransaction.transaction_type=="cogs"))
+    material_take=db.scalar(select(func.sum(FinancialTransaction.amount)).where(*filters, FinancialTransaction.transaction_type=="material_take"))
     op_filters=[OperationalDaily.business_date.between(start,end)] + ([OperationalDaily.branch_id==branch_id] if branch_id else [])
-    register=db.scalar(select(func.sum(OperationalDaily.register_count)).where(*op_filters))
+    op_values=db.execute(select(
+        func.sum(OperationalDaily.register_count), func.sum(OperationalDaily.pi_count),
+        func.sum(OperationalDaily.provisioning_count), func.sum(OperationalDaily.ps_count),
+        func.sum(OperationalDaily.problem_count), func.sum(OperationalDaily.technician_count),
+        func.sum(OperationalDaily.completed_work),
+    ).where(*op_filters)).one()
+    register, pi, provisioning, ps, problem, technicians, completed_work = op_values
+    productivity = None
+    if completed_work is not None and technicians not in (None, 0):
+        productivity = Decimal(completed_work) / Decimal(technicians) * Decimal(100)
+
+    project_filters = [] if branch_id is None else [Project.branch_id == branch_id]
+    project_rows = db.execute(select(Project.status, Project.budget_amount, Project.actual_amount).where(*project_filters)).all()
+    projects = project_metrics(project_rows)
+
+    jakarta = ZoneInfo("Asia/Jakarta")
+    period_start = datetime.combine(start, time.min, tzinfo=jakarta).astimezone(timezone.utc)
+    period_end = datetime.combine(end + timedelta(days=1), time.min, tzinfo=jakarta).astimezone(timezone.utc)
+    ticket_filters = [Ticket.opened_at < period_end]
+    if branch_id: ticket_filters.append(Ticket.branch_id == branch_id)
+    ticket_rows = db.execute(select(Ticket.opened_at, Ticket.closed_at, Ticket.sla_minutes).where(*ticket_filters)).all()
+    tickets = ticket_period_metrics(ticket_rows, period_start, period_end)
     source = get_settings().data_source
-    return {"meta":{"period":period,"comparison_period":None,"generated_at":datetime.now(timezone.utc).isoformat(),"timezone":"Asia/Jakarta","source":source,"demo":source == "synthetic","freshness":None},"data":{"revenue":metric(revenue,"IDR",source),"cogs":metric(cogs,"IDR",source),"gross_profit":metric(gross_profit(revenue,cogs),"IDR",source),"gross_margin":metric(gross_margin(revenue,cogs),"percent",source),"register":metric(register,"units",source)}}
+    return {"meta":{"period":period,"comparison_period":None,"generated_at":datetime.now(timezone.utc).isoformat(),"timezone":"Asia/Jakarta","source":source,"demo":source == "synthetic","freshness":None},"data":{
+        "revenue":metric(revenue,"IDR",source), "cogs":metric(cogs,"IDR",source),
+        "gross_profit":metric(gross_profit(revenue,cogs),"IDR",source),
+        "gross_margin":metric(gross_margin(revenue,cogs),"percent",source),
+        "material_take":metric(material_take,"IDR",source),
+        "register":metric(register,"units",source), "pi":metric(pi,"units",source),
+        "provisioning":metric(provisioning,"units",source), "ps":metric(ps,"units",source),
+        "problem":metric(problem,"problems",source), "productivity":metric(productivity,"index",source),
+        "tickets_opened":metric(tickets["opened"],"tickets",source),
+        "active_tickets":metric(tickets["active"],"tickets",source),
+        "sla_violations":metric(tickets["sla_violations"],"tickets",source),
+        "mttr_hours":metric(tickets["mttr_hours"],"hours",source),
+        "critical_projects":metric(projects["critical"],"projects",source),
+        "watchlist_projects":metric(projects["watchlist"],"projects",source),
+        "project_exposure":metric(projects["exposure"],"IDR",source),
+    }}
 
 @router.get("/dashboard")
 def dashboard(period: str = Query(...), branch_id: str | None = None, db: Session = Depends(get_db)):
