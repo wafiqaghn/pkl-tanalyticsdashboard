@@ -36,7 +36,11 @@ export default function DesignGallery() {
     mode: "day",
     date: jakartaToday(),
   }));
-  const { data } = useDashboard({ periodSelection: appliedPeriod });
+  const [branchId, setBranchId] = useState("");
+  const { data, status, error, branches } = useDashboard({
+    periodSelection: appliedPeriod,
+    branchId,
+  });
   const [stageScale, setStageScale] = useState(1);
 
   useLayoutEffect(() => {
@@ -74,7 +78,7 @@ export default function DesignGallery() {
         <div className="fix__canvas">
           <header className="fix__top">
             <section className="fix__kpis" aria-label="Performance metrics">
-              {data.kpis.map((item) => (
+              {(data?.kpis ?? []).map((item) => (
                 <StatCard item={item} key={item.key} />
               ))}
             </section>
@@ -128,12 +132,30 @@ export default function DesignGallery() {
                     />
                   </div>
                 )}
+                <label className="fix__branch-filter">
+                  <span>Cabang</span>
+                  <select
+                    aria-label="Filter cabang"
+                    value={branchId}
+                    disabled={status === "loading"}
+                    onChange={(event) => setBranchId(event.target.value)}
+                  >
+                    <option value="">Semua cabang</option>
+                    {branches.map((branch) => (
+                      <option key={branch.branch_id} value={branch.branch_id}>
+                        {branch.branch_code} — {branch.branch_name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
               </div>
             </div>
           </header>
           <div className="fix__main">
-            <MetricGrid className="fix__left-quick" items={data.quickMetrics} />
-            <MetricGrid className="fix__right-quick" items={data.finance} />
+            {status === "loading" && <div className="fix__api-state" role="status">Memuat data sesuai filter…</div>}
+            {status === "error" && <div className="fix__api-state" role="alert">Data tidak dapat dimuat: {error}. Pastikan FastAPI berjalan pada port 8000.</div>}
+            <MetricGrid className="fix__left-quick" items={data?.quickMetrics ?? []} />
+            <MetricGrid className="fix__right-quick" items={data?.finance ?? []} />
             <Suspense
               fallback={
                 <div className="indonesia-map" role="status">
@@ -143,7 +165,7 @@ export default function DesignGallery() {
             >
               <IndonesiaRiskMap
                 className="fix__map"
-                markers={data.markers}
+                markers={data?.markers ?? []}
                 statusLabels={STATUS_LABELS}
               />
             </Suspense>
@@ -153,7 +175,7 @@ export default function DesignGallery() {
                 viewportHeight={DASHBOARD_LAYOUT.viewportHeight}
                 geometry={VERTICAL_GEOMETRY}
                 cardType="provisioning"
-                items={data.operationalCards}
+                items={data?.operationalCards ?? []}
                 autoScroll
               />
             </div>
@@ -163,12 +185,12 @@ export default function DesignGallery() {
                 viewportHeight={DASHBOARD_LAYOUT.viewportHeight}
                 geometry={VERTICAL_GEOMETRY}
                 cardType="finance"
-                items={data.financeCards}
+                items={data?.financeCards ?? []}
                 autoScroll
               />
             </div>
             <section className="fix__bottom" aria-label="Metric cards">
-              <AnimasiHorizontal duration={32} items={data.alerts} />
+              <AnimasiHorizontal duration={32} items={data?.alerts ?? []} />
             </section>
           </div>
         </div>
