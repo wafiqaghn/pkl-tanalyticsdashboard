@@ -202,7 +202,7 @@
 }
 .av-card--finance .av-card__metrics {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr)) auto;
+  grid-template-rows: repeat(3, minmax(0, 1fr)) auto;
   align-items: stretch;
   gap: 0 16px;
 }

@@ -458,7 +458,19 @@
   width: 23%;
 }
 .fix__quick--chart {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  grid-template-rows: minmax(0, 1fr);
+  align-items: center;
   overflow: hidden;
+}
+.fix__cogs-info {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+}
+.fix__quick--chart .fix__line-chart--cogs {
+  grid-column: 2;
+  grid-row: 1;
 }
 .fix__quick--chart h3 small {
   float: right;
@@ -472,7 +484,8 @@
   gap: 4px;
 }
 .fix__right-quick .fix__cogs-value strong {
-  font-size: 10px;
+  font-size: 9px;
+  white-space: nowrap;
 }
 .fix__cogs-value em,
 .fix__material-values em {
@@ -482,14 +495,14 @@
 }
 .fix__line-chart {
   display: block;
-  width: 100%;
+  width: 120%;
   height: 60px;
   min-width: 0;
 }
 .fix__line-chart--cogs {
   display: block;
-  width: 80%;
-  height: 40px;
+  width: 100%;
+  height: 60px;
 }
 .fix__chart-grid {
   stroke: #31313a;
@@ -497,7 +510,7 @@
 }
 .fix__chart-label {
   fill: #8993a2;
-  font-size: 4px;
+  font-size: 6px;
 }
 .fix__material-title {
   display: flex;
@@ -514,14 +527,17 @@
   gap: 4px;
   min-width: 0;
 }
+.fix__material-body .fix__line-chart {
+  height: 52px;
+}
 .fix__material-values {
   display: grid;
   gap: 1px;
 }
 .fix__material-values div {
   color: #c8cfdb;
-  font-size: 8px;
-  line-height: 1.05;
+  font-size: 9px;
+  line-height: 1.15;
   white-space: nowrap;
 }
 .fix__material-values i {

@@ -11,6 +11,8 @@ from ..models import Branch, FinancialTransaction, OperationalDaily, Project, Ti
 from ..services.kpi.finance_service import gross_margin, gross_profit
 from ..services.kpi.assurance_service import ticket_period_metrics
 from ..services.kpi.project_service import project_metrics
+from ..services.kpi.branch_dashboard_service import branch_metrics, finance_trends
+from ..services.kpi.dashboard_presentation_service import dashboard_presentation
 
 router = APIRouter(prefix="/api/v1")
 
@@ -68,6 +70,9 @@ def summary(period: str = Query(...), branch_id: str | None = None, db: Session 
     ticket_rows = db.execute(select(Ticket.opened_at, Ticket.closed_at, Ticket.sla_minutes).where(*ticket_filters)).all()
     tickets = ticket_period_metrics(ticket_rows, period_start, period_end)
     source = get_settings().data_source
+    branches = branch_metrics(db, start, end, branch_id)
+    trends = finance_trends(db, start, end, branch_id)
+    presentation = dashboard_presentation(branches, trends)
     return {"meta":{"period":period,"comparison_period":None,"generated_at":datetime.now(timezone.utc).isoformat(),"timezone":"Asia/Jakarta","source":source,"demo":source == "synthetic","freshness":None},"data":{
         "revenue":metric(revenue,"IDR",source), "cogs":metric(cogs,"IDR",source),
         "gross_profit":metric(gross_profit(revenue,cogs),"IDR",source),
@@ -83,6 +88,9 @@ def summary(period: str = Query(...), branch_id: str | None = None, db: Session 
         "critical_projects":metric(projects["critical"],"projects",source),
         "watchlist_projects":metric(projects["watchlist"],"projects",source),
         "project_exposure":metric(projects["exposure"],"IDR",source),
+        "branch_metrics":branches,
+        "finance_trends":trends,
+        "dashboard":presentation,
     }}
 
 @router.get("/dashboard")

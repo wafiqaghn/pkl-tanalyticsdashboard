@@ -146,7 +146,7 @@ test("calendar applies a single day and a full month", async ({ page }) => {
   await expect(page.locator(".fix__filter-value")).not.toContainText("to");
 });
 
-test("finance metrics show demo material values with three comparisons", async ({
+test("finance metrics show three material values with four weekly trends", async ({
   page,
 }) => {
   await page.goto("/");
@@ -154,27 +154,52 @@ test("finance metrics show demo material values with three comparisons", async (
   const tiles = panel.locator(".fix__quick");
   await expect(tiles).toHaveCount(5);
   const material = panel.locator(".fix__quick--material");
-  await expect(material.locator("caption")).toContainText("Nilai Material");
-  await expect(material.locator("caption")).toContainText("Data demo");
-  await expect(material.locator("tbody tr")).toHaveCount(3);
-  await expect(material.locator("tbody tr").nth(0).locator("th")).toHaveText(
-    "Nilai Pengambilan Material",
+  await expect(material.locator("h3")).toHaveText("Nilai Material");
+  await expect(material.locator(".fix__material-title span")).toHaveText(
+    /Data (demo|aktual)/,
   );
-  await expect(material.locator("tbody tr").nth(1).locator("th")).toHaveText(
-    "Nilai Posting Material",
-  );
-  await expect(material.locator("tbody tr").nth(2).locator("th")).toHaveText(
-    "Nilai Material Intech",
-  );
-  await expect(material.locator("tbody tr").nth(0).locator("td")).toHaveText([
-    "Rp 12.500.000",
-    "+2.4%",
-    "+1.8%",
-    "+5.2%",
-  ]);
+  const materialRows = material.locator(".fix__material-values > div");
+  await expect(materialRows).toHaveCount(3);
+  await expect(materialRows.nth(0)).toContainText("Pengambilan Material");
+  await expect(materialRows.nth(1)).toContainText("Posting Material");
+  await expect(materialRows.nth(2)).toContainText("Material Intech");
+  await expect(materialRows.nth(0).locator("strong")).toHaveText(/^(Rp|—)/);
   await expect(
-    material.locator("tbody tr").nth(1).locator("td").nth(1),
-  ).toHaveClass("is-negative");
+    material.locator(".fix__material-body .fix__chart-label"),
+  ).toHaveText(["M1", "M2", "M3", "M4"]);
+  await expect(material.locator(".fix__material-body svg")).toHaveCount(1);
+  await expect(material.locator(".fix__material-body polyline")).toHaveCount(3);
+  const materialLineSpreads = await material
+    .locator(".fix__material-body polyline")
+    .evaluateAll((lines) =>
+      lines.map((line) => {
+        const values = line
+          .getAttribute("points")
+          .trim()
+          .split(/\s+/)
+          .map((point) => Number(point.split(",")[1]));
+        return Math.max(...values) - Math.min(...values);
+      }),
+    );
+  expect(materialLineSpreads.every((spread) => spread >= 20)).toBe(true);
+  await expect(panel.locator(".fix__quick--chart polyline")).toHaveCount(1);
+  const cogsLayout = await panel
+    .locator(".fix__quick--chart")
+    .evaluate((element) => {
+      const info = element
+        .querySelector(".fix__cogs-info")
+        .getBoundingClientRect();
+      const chart = element
+        .querySelector(".fix__line-chart--cogs")
+        .getBoundingClientRect();
+      return {
+        infoRight: info.right,
+        chartLeft: chart.left,
+        chartWidth: chart.width,
+      };
+    });
+  expect(cogsLayout.chartLeft).toBeGreaterThanOrEqual(cogsLayout.infoRight - 1);
+  expect(cogsLayout.chartWidth).toBeGreaterThan(0);
   await expect(material).not.toContainText("meter");
   const rowCount = await panel.evaluate(
     (element) => getComputedStyle(element).gridTemplateRows.split(" ").length,

@@ -36,10 +36,9 @@ export default function DesignGallery() {
     mode: "day",
     date: jakartaToday(),
   }));
-  const [branchId, setBranchId] = useState("");
-  const { data, status, error, branches } = useDashboard({
+  const { data, status, error } = useDashboard({
     periodSelection: appliedPeriod,
-    branchId,
+    branchId: "",
   });
   const [stageScale, setStageScale] = useState(1);
 
@@ -132,22 +131,6 @@ export default function DesignGallery() {
                     />
                   </div>
                 )}
-                <label className="fix__branch-filter">
-                  <span>Cabang</span>
-                  <select
-                    aria-label="Filter cabang"
-                    value={branchId}
-                    disabled={status === "loading"}
-                    onChange={(event) => setBranchId(event.target.value)}
-                  >
-                    <option value="">Semua cabang</option>
-                    {branches.map((branch) => (
-                      <option key={branch.branch_id} value={branch.branch_id}>
-                        {branch.branch_code} — {branch.branch_name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
               </div>
             </div>
           </header>

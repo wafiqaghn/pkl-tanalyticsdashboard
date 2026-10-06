@@ -104,20 +104,20 @@ const REVENUE = [
   {
     title: "Trend COGS",
     chart: {
-      weeks: ["W1 Sep", "W2 Sep", "W3 Sep", "W4 Sep", "W1 Okt"],
+      weeks: ["Minggu 1", "Minggu 2", "Minggu 3", "Minggu 4"],
       variants: [
         {
           label: "Non-Material",
           value: "Rp 8.6jt",
           delta: "+2.4%",
-          points: [5.8, 6.5, 6.1, 7.4, 8.6],
+          points: [5.8, 6.5, 6.1, 8.6],
         },
         {
           label: "Operasional",
           value: "Rp 15.4jt",
           delta: "-1.8%",
           negative: true,
-          points: [17.2, 16.7, 17.5, 15.7, 15.4],
+          points: [17.2, 16.7, 17.5, 15.4],
         },
       ],
     },
@@ -158,37 +158,37 @@ const OPERATIONAL_FIXTURES = [
 const FINANCE_FIXTURES = [
   {
     title: "Banda Aceh",
-    values: ["58jt", "34jt", "24jt"],
-    tones: ["healthy", "healthy", "warning"],
+    values: ["58jt", "34jt", "24jt", "12,5jt"],
+    tones: ["healthy", "healthy", "warning", "healthy"],
   },
   {
     title: "Sumatera Utara",
-    values: ["44jt", "20jt", "29jt"],
-    tones: ["warning", "warning", "critical"],
+    values: ["44jt", "20jt", "29jt", "9,8jt"],
+    tones: ["warning", "warning", "critical", "warning"],
   },
   {
     title: "Kalimantan Tengah",
-    values: ["72jt", "49jt", "23jt"],
-    tones: ["healthy", "healthy", "healthy"],
+    values: ["72jt", "49jt", "23jt", "14,6jt"],
+    tones: ["healthy", "healthy", "healthy", "healthy"],
   },
   {
     title: "Kalimantan Selatan",
-    values: ["39jt", "17jt", "26jt"],
-    tones: ["warning", "critical", "critical"],
+    values: ["39jt", "17jt", "26jt", "7,8jt"],
+    tones: ["warning", "critical", "critical", "warning"],
   },
   {
     title: "Sulawesi Selatan",
-    values: ["63jt", "38jt", "25jt"],
-    tones: ["healthy", "healthy", "warning"],
+    values: ["63jt", "38jt", "25jt", "12,6jt"],
+    tones: ["healthy", "healthy", "warning", "healthy"],
   },
   {
     title: "Papua Barat",
-    values: ["31jt", "12jt", "19jt"],
-    tones: ["critical", "critical", "warning"],
+    values: ["31jt", "12jt", "19jt", "6,2jt"],
+    tones: ["critical", "critical", "warning", "warning"],
   },
 ];
 const OPERATIONAL_METRICS = ["Register", "Provisioning", "PI", "Tech. Prod."];
-const FINANCE_METRICS = ["Revenue", "Gross Profit", "COGS"];
+const FINANCE_METRICS = ["Revenue", "Gross Profit", "COGS", "Pengambilan Material"];
 const severityScore = { critical: 20, warning: 60, healthy: 95 };
 
 function createDemoCard(fixture, index, domain) {
@@ -262,11 +262,12 @@ export const dashboardDemo = {
     title: "Nilai Material",
     materials: [
       {
-        key: "pengambilan-material",
-        title: "Nilai Pengambilan Material",
+        key: "pengambilan-nilai-material",
+        title: "Pengambilan Nilai Material",
         value: "Rp 12.500.000",
-        color: "#77e8f5",
-        points: [9.6, 10.2, 11.1, 12.1, 12.5],
+        color: "#f6c445",
+        emphasis: true,
+        points: [9.6, 10.2, 11.1, 12.5],
         comparisons: [
           { period: "vs kemarin", value: "+2.4%" },
           { period: "vs minggu lalu", value: "+1.8%" },
@@ -278,7 +279,7 @@ export const dashboardDemo = {
         title: "Nilai Posting Material",
         value: "Rp 9.800.000",
         color: "#9a8cff",
-        points: [8.9, 9.3, 9.1, 9.9, 9.8],
+        points: [8.9, 9.3, 9.1, 9.8],
         comparisons: [
           { period: "vs kemarin", value: "-1.2%" },
           { period: "vs minggu lalu", value: "+0.9%" },
@@ -290,7 +291,7 @@ export const dashboardDemo = {
         title: "Nilai Material Intech",
         value: "Rp 3.200.000",
         color: "#44eb79",
-        points: [2.5, 2.7, 2.8, 3.1, 3.2],
+        points: [2.5, 2.7, 2.8, 3.2],
         comparisons: [
           { period: "vs kemarin", value: "+4.6%" },
           { period: "vs minggu lalu", value: "+3.2%" },
@@ -298,7 +299,7 @@ export const dashboardDemo = {
         ],
       },
     ],
-    weeks: ["W1 Sep", "W2 Sep", "W3 Sep", "W4 Sep", "W1 Okt"],
+    weeks: ["Minggu 1", "Minggu 2", "Minggu 3", "Minggu 4"],
     availability: "demo",
   }),
   regions: [
