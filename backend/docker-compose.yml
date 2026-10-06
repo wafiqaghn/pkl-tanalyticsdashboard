@@ -1,0 +1,49 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: dashboard
+      POSTGRES_USER: dashboard
+      POSTGRES_PASSWORD: dashboard
+    # Host 5432 may already belong to a local PostgreSQL instance.
+    ports: ["5433:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dashboard -d dashboard"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  backend:
+    build: .
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://dashboard:dashboard@postgres:5432/dashboard
+      ORACLE_HOST: oracle
+      ORACLE_PORT: 1521
+    volumes: [".:/app"]
+    ports: ["8000:8000"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+  oracle:
+    # Oracle Free 23.5+ ships a multi-architecture image, including Apple Silicon.
+    image: gvenzl/oracle-free:23-slim
+    environment:
+      # Empty values let synthetic-mode backend start; Oracle itself rejects an
+      # empty password on its first startup and prints the required guidance.
+      ORACLE_PASSWORD: ${ORACLE_ADMIN_PASSWORD:-}
+      APP_USER: APP_SOURCE
+      APP_USER_PASSWORD: ${ORACLE_PASSWORD:-}
+    ports: ["1521:1521"]
+    volumes:
+      - oracle-data:/opt/oracle/oradata
+      - ./oracle/init:/container-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+volumes:
+  oracle-data:

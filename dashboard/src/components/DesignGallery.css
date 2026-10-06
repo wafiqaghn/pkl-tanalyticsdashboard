@@ -129,6 +129,36 @@
 
   margin-top: 24px;
 }
+.fix__branch-filter {
+  display: grid;
+  gap: 4px;
+  margin-top: 12px;
+  color: #aeb8c9;
+  font-size: 14px;
+}
+.fix__branch-filter select {
+  width: 100%;
+  min-height: 36px;
+  border: 1px solid #454b59;
+  border-radius: 8px;
+  padding: 0 10px;
+  background: #151a25;
+  color: #e5e7eb;
+}
+.fix__api-state {
+  position: absolute;
+  z-index: 4;
+  top: 50%;
+  left: 50%;
+  max-width: 480px;
+  transform: translate(-50%, -50%);
+  border: 1px solid #454b59;
+  border-radius: 10px;
+  padding: 16px 20px;
+  background: #151a25ee;
+  color: #e5e7eb;
+  text-align: center;
+}
 
 .fix__date-filter-label {
   position: absolute;
