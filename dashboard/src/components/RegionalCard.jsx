@@ -77,12 +77,15 @@ export default function RegionalCard({ item, compact = false, domain }) {
         )}
       </header>
       {domain !== "finance" && (
-        <p className="av-card__summary">
-          {item.explanationSource === "demo" && (
-            <span className="explanation-label">Penjelasan demo · </span>
-          )}
-          {item.summary ?? "Penjelasan belum tersedia."}
-        </p>
+        <>
+          <p className="av-card__summary">
+            {item.explanationSource === "demo" && (
+              <span className="explanation-label">Penjelasan demo · </span>
+            )}
+            {item.summary ?? "Penjelasan belum tersedia."}
+          </p>
+          {item.analytics && <p className="av-card__analytics"><strong>Health v2 · {item.analytics.status}</strong> · profil cluster relatif/eksperimental; {item.analytics.missingIndicators} indikator kosong{item.analytics.risks?.length ? ` · risiko: ${item.analytics.risks.join(", ")}` : ""}</p>}
+        </>
       )}
     </article>
   );

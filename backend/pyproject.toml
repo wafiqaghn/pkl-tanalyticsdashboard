@@ -9,6 +9,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+analytics = ["numpy", "pandas", "scikit-learn", "matplotlib", "seaborn", "joblib", "ipython", "packaging"]
+ai = ["torch", "transformers>=4.45,<5", "accelerate"]
 test = ["pytest>=8", "httpx>=0.28"]
 
 [tool.pytest.ini_options]

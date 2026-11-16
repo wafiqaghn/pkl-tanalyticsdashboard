@@ -26,9 +26,12 @@ export function scoreValue(value) {
 // explicit unit-aware formatting here; never parse demo strings into analytics.
 export function dashboardViewModel(data) {
 	const regions = new Map(data.regions.map((region) => [region.id, region]));
+	const markerSource = data.meta?.demo === false
+		? data.regions.map((region) => ({ id: region.id, name: region.name }))
+		: MAP_MARKERS;
 	return {
 		...data,
-		markers: MAP_MARKERS.map((marker) => ({
+		markers: markerSource.map((marker) => ({
 			...marker,
 			name: regions.get(marker.id)?.name ?? marker.name,
 			status: normalizeStatus(regions.get(marker.id)?.status),

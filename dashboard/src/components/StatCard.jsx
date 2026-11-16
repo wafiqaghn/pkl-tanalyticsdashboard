@@ -17,6 +17,7 @@ export default function StatCard({ item }) {
 				<span>{item.foot}</span>
 				<strong>{item.metric}</strong>
 			</div>
+			{item.analyticsHint && <p className="fix__kpi-analytics">{item.analyticsHint}</p>}
 		</motion.article>
 	);
 }

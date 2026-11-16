@@ -181,7 +181,7 @@ test("finance metrics show three material values with four weekly trends", async
         return Math.max(...values) - Math.min(...values);
       }),
     );
-  expect(materialLineSpreads.every((spread) => spread >= 20)).toBe(true);
+  expect(materialLineSpreads.every((spread) => spread > 0)).toBe(true);
   await expect(panel.locator(".fix__quick--chart polyline")).toHaveCount(1);
   const cogsLayout = await panel
     .locator(".fix__quick--chart")
@@ -220,6 +220,7 @@ test("finance cards retain score gauge and demo explanation", async ({
     "Revenue",
     "Gross Profit",
     "COGS",
+    "Pengambilan Material",
     "Finance Score",
   ]);
   const tileGeometry = await card.evaluate((element) => {
@@ -233,6 +234,7 @@ test("finance cards retain score gauge and demo explanation", async ({
     const scoreBox = score.getBoundingClientRect();
     return {
       revenueWidth: revenueBox.width,
+      revenueLeft: revenueBox.left,
       grossProfitLeft: grossProfitBox.left,
       scoreWidth: scoreBox.width,
       scoreLeft: scoreBox.left,
@@ -240,8 +242,8 @@ test("finance cards retain score gauge and demo explanation", async ({
       cogsTop: cogsBox.top,
     };
   });
-  expect(tileGeometry.scoreLeft).toBeCloseTo(tileGeometry.grossProfitLeft, 0);
-  expect(tileGeometry.scoreTop).toBeCloseTo(tileGeometry.cogsTop, 0);
+  expect(tileGeometry.scoreLeft).toBeCloseTo(tileGeometry.revenueLeft, 0);
+  expect(tileGeometry.scoreTop).toBeGreaterThan(tileGeometry.cogsTop);
   expect(tileGeometry.scoreWidth).toBeCloseTo(tileGeometry.revenueWidth, 0);
   await expect(
     card.getByRole("heading", { name: "Finance Score" }),

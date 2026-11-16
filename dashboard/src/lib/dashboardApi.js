@@ -20,12 +20,47 @@ export function loadBranches(signal) {
   return get("/branches", {}, signal);
 }
 
+export function loadDashboardAvailability(signal) {
+  return get("/dashboard/availability", {}, signal);
+}
+
 export function loadDashboard(periodSelection, branchId, signal) {
   const period =
     periodSelection.mode === "month"
       ? periodSelection.month
       : periodSelection.date;
   return get("/dashboard/summary", { period, branch_id: branchId }, signal);
+}
+
+export function loadDashboardAnalytics(periodSelection, signal) {
+  const period = periodSelection.mode === "month" ? periodSelection.month : periodSelection.date;
+  return get("/analytics/dashboard", { period }, signal);
+}
+
+export async function loadAnalytics(branchId, frequency, signal) {
+  const latest = await get("/analytics/runs/latest", {}, signal);
+  if (!latest.data) return { run: null, forecast: [], health: [], healthV2: [], projects: [], projectsV2: [] };
+  const runId = latest.data.run_id;
+  const kind = frequency === "weekly" ? "weekly/weekly_intervals.csv" : "interval/november_intervals.csv";
+  const [forecast, health, healthV2, projects, projectsV2] = await Promise.all([
+    get("/analytics/forecast", { run_id: runId, frequency, kind, branch_id: branchId }, signal),
+    get("/analytics/health", { run_id: runId, entity_type: "branch", entity_id: branchId }, signal),
+    get("/analytics/health", { run_id: runId, entity_type: "branch", entity_id: branchId, version: "v2" }, signal),
+    get("/analytics/health", { run_id: runId, entity_type: "project" }, signal),
+    get("/analytics/health", { run_id: runId, entity_type: "project", version: "v2" }, signal),
+  ]);
+  return {
+    run: latest.data,
+    forecast: forecast.data.filter((row) => row.nominal_pct === 95),
+    health: health.data,
+    healthV2: healthV2.data,
+    projects: projects.data,
+    projectsV2: projectsV2.data,
+  };
+}
+
+export function loadProjectReview(runId, projectCode, signal) {
+  return get(`/analytics/projects/${encodeURIComponent(projectCode)}/review`, { run_id: runId }, signal);
 }
 
 function formatIdr(value) {
@@ -44,6 +79,12 @@ function formatNumber(value, suffix = "") {
     : `${new Intl.NumberFormat("id-ID").format(value)}${suffix}`;
 }
 
+function formatDelta(metric) {
+  const delta = metric?.delta_pct;
+  if (delta == null) return "";
+  return `${delta > 0 ? "+" : ""}${new Intl.NumberFormat("id-ID", { maximumFractionDigits: 1 }).format(delta)}% vs sebelumnya`;
+}
+
 function apiKpi(
   label,
   metric,
@@ -58,7 +99,9 @@ function apiKpi(
     label,
     value: format(value),
     badge: meta.demo ? "DEMO" : "LIVE",
-    foot,
+    foot: metric?.target != null
+      ? `Target sintetis: ${format(metric.target)} · ${foot}`
+      : foot,
     metric: value == null ? "Tidak tersedia" : "Tersedia",
     color,
     availability: metric?.availability ?? "missing",
@@ -74,7 +117,7 @@ export function apiDashboardViewModel(response) {
     key,
     title,
     value,
-    delta: "",
+    delta: formatDelta(values[key]),
     label,
     availability: values[key]?.availability ?? "missing",
   });
@@ -158,7 +201,7 @@ export function apiDashboardViewModel(response) {
             ...item,
             sourceLabel: response.meta.demo ? "Data demo" : "Data aktual",
           }
-        : item,
+        : { ...item, delta: formatDelta(values[item.key === "gross-profit" ? "gross_profit" : item.key]) || item.delta },
     ),
   };
 }

@@ -15,6 +15,10 @@ class Settings(BaseSettings):
     oracle_port: int = 1521
     oracle_service_name: str = "FREEPDB1"
     oracle_schema: str | None = None
+    analytics_dataset_zip: str | None = None
+    analytics_notebook_path: str | None = None
+    qwen_model_path: str = "Qwen/Qwen2.5-1.5B-Instruct"
+    qwen_model_revision: str = "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
 
 
 @lru_cache

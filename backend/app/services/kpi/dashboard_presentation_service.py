@@ -65,8 +65,8 @@ def _operational_card(branch):
 def _finance_card(branch):
     revenue, cogs = branch.get("revenue"), branch.get("cogs")
     gross_profit = revenue - cogs if revenue is not None and cogs is not None else None
-    margin = gross_profit / revenue * 100 if revenue else None
-    cogs_ratio = cogs / revenue if revenue else None
+    margin = gross_profit / revenue * 100 if gross_profit is not None and revenue else None
+    cogs_ratio = cogs / revenue if cogs is not None and revenue else None
     items = [
         {"label": "Revenue", "value": _idr(revenue), "tone": "healthy" if revenue is not None else "unavailable"},
         {"label": "Gross Profit", "value": _idr(gross_profit), "tone": _tone(margin, 0, 20)},
@@ -86,12 +86,13 @@ def dashboard_presentation(branches, trends):
     provinces = {}
     for card in operational:
         province = branch_by_id[card["regionId"]].get("province")
-        marker_id = MARKER_IDS.get(province)
+        marker_id = MARKER_IDS.get(province) or (province or "").lower().replace(" ", "-")
         if marker_id and (marker_id not in provinces or card["score"] < provinces[marker_id]["score"]):
             provinces[marker_id] = {"id": marker_id, "name": province, "status": card["status"], "score": card["score"]}
     weeks = [f"Minggu {index}" for index in range(1, 5)]
-    revenue = sum(branch.get("revenue") or 0 for branch in branches)
-    cogs = sum(branch.get("cogs") or 0 for branch in branches)
+    revenue = sum(branch["revenue"] for branch in branches) if branches and all(branch.get("revenue") is not None for branch in branches) else None
+    cogs = sum(branch["cogs"] for branch in branches) if branches and all(branch.get("cogs") is not None for branch in branches) else None
+    gross_profit = revenue - cogs if revenue is not None and cogs is not None else None
     categories = trends["categories"]
     chart_variants = []
     for key, label in (("cogs_operational", "Operasional"), ("cogs_non_material", "Non-Material")):
@@ -106,4 +107,4 @@ def dashboard_presentation(branches, trends):
     materials = [{"key": key, "title": title, "value": _idr(next((value for value in reversed(categories[source]) if value is not None), None)), "color": color, "points": categories[source], "emphasis": source == "material_take", "availability": "available" if any(value is not None for value in categories[source]) else "missing", "comparisons": []} for source, key, title, color in material_rows]
     material = {"key": "material", "title": "Nilai Material", "materials": materials, "chartSeries": materials, "weeks": weeks}
     alerts = [{"id": card["id"], "regionId": card["regionId"], "city": card["title"], "register": card["items"][0]["value"], "provisioning": card["items"][1]["value"], "pi": card["items"][2]["value"], "productivity": card["items"][3]["value"], "score": card["score"], "status": card["status"], "summary": card["summary"], "explanationSource": "api"} for card in operational if card["status"] in ("critical", "watch")]
-    return {"finance": [{"key": "revenue", "title": "Revenue", "value": _idr(revenue), "delta": "", "label": "Periode terpilih"}, {"key": "gross-profit", "title": "Gross Profit", "value": _idr(revenue - cogs), "delta": "", "label": "Periode terpilih"}, {"key": "cogs", "title": "COGS", "value": _idr(cogs), "delta": "", "label": "Periode terpilih"}, chart, material], "regions": list(provinces.values()), "operationalCards": operational, "financeCards": finance, "alerts": alerts}
+    return {"finance": [{"key": "revenue", "title": "Revenue", "value": _idr(revenue), "delta": "", "label": "Periode terpilih"}, {"key": "gross-profit", "title": "Gross Profit", "value": _idr(gross_profit), "delta": "", "label": "Periode terpilih"}, {"key": "cogs", "title": "COGS", "value": _idr(cogs), "delta": "", "label": "Periode terpilih"}, chart, material], "regions": list(provinces.values()), "operationalCards": operational, "financeCards": finance, "alerts": alerts}

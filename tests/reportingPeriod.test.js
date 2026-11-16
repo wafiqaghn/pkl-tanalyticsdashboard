@@ -83,6 +83,13 @@ test("missing regional data is unavailable, never critical by fixture fallback",
   assert.ok(view.markers.every((marker) => marker.status === "unavailable"));
   assert.equal(dashboardDemo.regions[0].status, "critical");
 });
+test("API map includes every province supplied by the backend", () => {
+  const view = dashboardViewModel({ meta: { demo: false }, regions: [
+    { id: "jawa-barat", name: "Jawa Barat", status: "watch" },
+    { id: "bali", name: "Bali", status: "healthy" },
+  ] });
+  assert.deepEqual(view.markers.map((marker) => marker.id), ["jawa-barat", "bali"]);
+});
 test("horizontal alerts reuse the exact operational vertical card data", () => {
   assert.equal(
     dashboardDemo.alerts.length,

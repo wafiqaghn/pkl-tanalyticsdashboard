@@ -20,7 +20,9 @@ services:
       DATABASE_URL: postgresql+psycopg://dashboard:dashboard@postgres:5432/dashboard
       ORACLE_HOST: oracle
       ORACLE_PORT: 1521
-    volumes: [".:/app"]
+    volumes:
+      - ".:/app"
+      - "/Users/ghaniandawafiqarifah/Downloads:/analytics-input:ro"
     ports: ["8000:8000"]
     depends_on:
       postgres:

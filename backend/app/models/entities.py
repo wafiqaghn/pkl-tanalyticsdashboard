@@ -49,3 +49,48 @@ class Ticket(Base):
     __tablename__ = "ticket"; __table_args__ = (UniqueConstraint("source_system", "source_record_id", name="uq_ticket_source"), {"schema": "fact"})
     id: Mapped[int] = mapped_column(primary_key=True); branch_id: Mapped[str] = mapped_column(ForeignKey("master.branch.branch_id")); ticket_code: Mapped[str] = mapped_column(String(60)); opened_at: Mapped[datetime] = mapped_column(DateTime(timezone=True)); closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True)); sla_minutes: Mapped[int | None] = mapped_column(Integer); status: Mapped[str] = mapped_column(String(30))
     source_system: Mapped[str] = mapped_column(String(40)); source_record_id: Mapped[str] = mapped_column(String(120)); import_id: Mapped[str] = mapped_column(ForeignKey("raw.import_run.import_id")); is_synthetic: Mapped[bool] = mapped_column(Boolean); created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True)); updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+# Analytics is append-only by import snapshot. Existing fact tables remain untouched.
+class AnalyticsRun(Base):
+    __tablename__ = "analytics_run"; __table_args__ = (UniqueConstraint("import_id", "cutoff", "model_version", "input_fingerprint", name="uq_analytics_input"), {"schema": "metric"})
+    run_id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    import_id: Mapped[str] = mapped_column(ForeignKey("raw.import_run.import_id"))
+    cutoff: Mapped[date] = mapped_column(Date)
+    model_version: Mapped[str] = mapped_column(String(80))
+    input_fingerprint: Mapped[str] = mapped_column(String(64))
+    status: Mapped[str] = mapped_column(String(20))
+    config: Mapped[dict] = mapped_column(JSON)
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    error_detail: Mapped[str | None] = mapped_column(String(1000))
+
+
+class AnalyticsArtifact(Base):
+    __tablename__ = "analytics_artifact"; __table_args__ = (UniqueConstraint("run_id", "kind", "row_key", name="uq_analytics_artifact"), {"schema": "metric"})
+    id: Mapped[int] = mapped_column(primary_key=True)
+    run_id: Mapped[str] = mapped_column(ForeignKey("metric.analytics_run.run_id"))
+    kind: Mapped[str] = mapped_column(String(80))
+    row_key: Mapped[str] = mapped_column(String(240))
+    payload: Mapped[dict] = mapped_column(JSON)
+
+
+class ProjectReview(Base):
+    __tablename__ = "project_review"; __table_args__ = (UniqueConstraint("run_id", "project_code", name="uq_project_review_run"), {"schema": "metric"})
+    id: Mapped[int] = mapped_column(primary_key=True)
+    run_id: Mapped[str] = mapped_column(ForeignKey("metric.analytics_run.run_id"))
+    project_code: Mapped[str] = mapped_column(String(60))
+    status: Mapped[str] = mapped_column(String(20))
+    cache_key: Mapped[str | None] = mapped_column(String(64))
+    payload: Mapped[dict | None] = mapped_column(JSON)
+    error_detail: Mapped[str | None] = mapped_column(String(1000))
+
+
+class QwenCache(Base):
+    __tablename__ = "qwen_cache"; __table_args__ = {"schema": "metric"}
+    cache_key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    model_version: Mapped[str] = mapped_column(String(240))
+    prompt_version: Mapped[str] = mapped_column(String(80))
+    data_version: Mapped[str] = mapped_column(String(120))
+    payload: Mapped[dict] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

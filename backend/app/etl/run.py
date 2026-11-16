@@ -9,6 +9,12 @@ from ..db.session import SessionLocal
 from ..models.entities import Branch, FinancialTransaction, ImportRun, OperationalDaily, Project, RawRecord, Ticket
 
 def adapter():
+    if get_settings().data_source == "notebook_dataset":
+        from ..adapters.zip_dataset import ZipDatasetAdapter
+        path = get_settings().analytics_dataset_zip
+        if not path:
+            raise RuntimeError("ANALYTICS_DATASET_ZIP is required")
+        return ZipDatasetAdapter(path)
     if get_settings().data_source == "oracle":
         from ..adapters.oracle import OracleSourceAdapter
 
@@ -59,7 +65,7 @@ def run():
                     for key, value in values.items():
                         setattr(existing, key, value)
                     existing.import_id = import_id
-                    existing.is_synthetic = source.source_system == "synthetic"
+                    existing.is_synthetic = source.source_system in ("synthetic", "notebook_dataset")
                     existing.updated_at = row.get("updated_at", now)
                 else:
                     db.add(
@@ -68,11 +74,34 @@ def run():
                             source_system=source.source_system,
                             source_record_id=row["source_record_id"],
                             import_id=import_id,
-                            is_synthetic=source.source_system == "synthetic",
+                            is_synthetic=source.source_system in ("synthetic", "notebook_dataset"),
                             created_at=now,
                             updated_at=row.get("updated_at", now),
                         )
                     )
+        if hasattr(source, "fetch_dashboard_financial_supplements"):
+            for row in source.fetch_dashboard_financial_supplements():
+                total += 1
+                db.add(RawRecord(import_id=import_id, entity_type="financial_dashboard_derived", source_record_id=row["source_record_id"], payload={key: str(value) for key, value in row.items()}, validation_status="valid", error_detail=None))
+                existing = db.scalar(select(FinancialTransaction).where(FinancialTransaction.source_system == source.source_system, FinancialTransaction.source_record_id == row["source_record_id"]))
+                values = {key: row[key] for key in ("branch_id", "business_date", "transaction_type", "amount")}
+                if existing is None:
+                    db.add(FinancialTransaction(**values, source_system=source.source_system, source_record_id=row["source_record_id"], import_id=import_id, is_synthetic=True, created_at=now, updated_at=now))
+                else:
+                    for key, value in values.items():
+                        setattr(existing, key, value)
+                    existing.import_id = import_id
+                    existing.updated_at = now
+        if hasattr(source, "fetch_dashboard_targets"):
+            for row in source.fetch_dashboard_targets():
+                total += 1
+                db.add(RawRecord(import_id=import_id, entity_type="dashboard_target", source_record_id=row["source_record_id"], payload=row, validation_status="valid", error_detail=None))
+        if hasattr(source, "fetch_extensions"):
+            for entity, source_record_id, payload in source.fetch_extensions():
+                total += 1
+                db.add(RawRecord(import_id=import_id, entity_type=entity, source_record_id=source_record_id, payload=payload, validation_status="valid", error_detail=None))
+            from ..analytics.notebook_runner import source_fingerprint
+            db.add(RawRecord(import_id=import_id, entity_type="dataset_manifest", source_record_id="notebook_input", payload={"fingerprint": source_fingerprint(source.path)}, validation_status="valid", error_detail=None))
         db.flush()
         record=db.get(ImportRun, import_id); record.status="success"; record.completed_at=datetime.now(timezone.utc); record.record_count=total; record.error_count=errors; db.commit(); return import_id
     except Exception:

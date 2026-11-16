@@ -1,9 +1,10 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import {
   DASHBOARD_LAYOUT,
   VERTICAL_GEOMETRY,
 } from "../config/dashboardLayout.js";
 import useDashboard from "../hooks/useDashboard.js";
+import { loadDashboardAnalytics, loadDashboardAvailability } from "../lib/dashboardApi.js";
 import { STATUS_LABELS } from "../lib/dashboardViewModel.js";
 import {
   formatDateOnly,
@@ -15,6 +16,7 @@ import AnimasiVertikal from "./AnimasiVertikal.jsx";
 import DatePicker from "./DatePicker.jsx";
 import MetricGrid from "./MetricGrid.jsx";
 import StatCard from "./StatCard.jsx";
+import IntegratedAnalyticsPanel from "./IntegratedAnalyticsPanel.jsx";
 
 const IndonesiaRiskMap = lazy(() => import("./IndonesiaRiskMap.jsx"));
 
@@ -30,8 +32,36 @@ function formatPeriodSelection(selection) {
   return formatDateOnly(selection.date);
 }
 
+function highRiskIndicators(row) {
+  if (!row) return [];
+  return Object.entries(row)
+    .filter(([key, value]) => key.startsWith("indicator_state_") && value === "higher_relative_risk")
+    .map(([key]) => key.replace("indicator_state_", "").replaceAll("_", " "));
+  return labels;
+}
+
+function integratedDashboardData(data, analytics) {
+  if (!data || !analytics.data?.run) return data;
+  const healthByBranch = new Map((analytics.data.branch_health_v2 ?? []).map((row) => [row.branch_id, row]));
+  const forecastByTarget = new Map((analytics.data.forecast_intervals ?? []).map((row) => [row.target, row]));
+  const analyticsHint = (label) => {
+    const target = label === "Net Revenue" ? "revenue" : label.toLowerCase();
+    const forecast = forecastByTarget.get(target);
+    return forecast ? `Forecast ${Number(forecast.forecast).toLocaleString("id-ID")} (${forecast.period_start})` : null;
+  };
+  return {
+    ...data,
+    kpis: data.kpis.map((item) => ({ ...item, analyticsHint: analyticsHint(item.label) })),
+    operationalCards: data.operationalCards.map((card) => {
+      const health = healthByBranch.get(card.regionId);
+      return health ? { ...card, analytics: { status: health.status, missingIndicators: health.missing_indicators ?? 0, risks: highRiskIndicators(health).slice(0, 2) } } : card;
+    }),
+  };
+}
+
 export default function DesignGallery() {
   const [dateOpen, setDateOpen] = useState(false);
+  const [analytics, setAnalytics] = useState({ status: "loading", data: null });
   const [appliedPeriod, setAppliedPeriod] = useState(() => ({
     mode: "day",
     date: jakartaToday(),
@@ -41,6 +71,38 @@ export default function DesignGallery() {
     branchId: "",
   });
   const [stageScale, setStageScale] = useState(1);
+
+  useEffect(() => {
+    if (import.meta.env.VITE_DATA_MODE === "demo") return;
+    const controller = new AbortController();
+    loadDashboardAvailability(controller.signal)
+      .then(({ latest_observed_date: latest }) => {
+        if (latest && latest < jakartaToday()) {
+          setAppliedPeriod((current) => current.mode === "day" && current.date === jakartaToday()
+            ? { mode: "day", date: latest }
+            : current);
+        }
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    if (import.meta.env.VITE_DATA_MODE === "demo") {
+      setAnalytics({ status: "success", data: null });
+      return undefined;
+    }
+    const controller = new AbortController();
+    setAnalytics({ status: "loading", data: null });
+    loadDashboardAnalytics(appliedPeriod, controller.signal)
+      .then((response) => setAnalytics({ status: "success", data: response.data }))
+      .catch((error) => {
+        if (error.name !== "AbortError") setAnalytics({ status: "error", data: error.message });
+      });
+    return () => controller.abort();
+  }, [appliedPeriod]);
+
+  const dashboardData = useMemo(() => integratedDashboardData(data, analytics), [data, analytics]);
 
   useLayoutEffect(() => {
     const fitStage = () => {
@@ -77,7 +139,7 @@ export default function DesignGallery() {
         <div className="fix__canvas">
           <header className="fix__top">
             <section className="fix__kpis" aria-label="Performance metrics">
-              {(data?.kpis ?? []).map((item) => (
+              {(dashboardData?.kpis ?? []).map((item) => (
                 <StatCard item={item} key={item.key} />
               ))}
             </section>
@@ -137,8 +199,8 @@ export default function DesignGallery() {
           <div className="fix__main">
             {status === "loading" && <div className="fix__api-state" role="status">Memuat data sesuai filter…</div>}
             {status === "error" && <div className="fix__api-state" role="alert">Data tidak dapat dimuat: {error}. Pastikan FastAPI berjalan pada port 8000.</div>}
-            <MetricGrid className="fix__left-quick" items={data?.quickMetrics ?? []} />
-            <MetricGrid className="fix__right-quick" items={data?.finance ?? []} />
+            <MetricGrid className="fix__left-quick" items={dashboardData?.quickMetrics ?? []} />
+            <MetricGrid className="fix__right-quick" items={dashboardData?.finance ?? []} />
             <Suspense
               fallback={
                 <div className="indonesia-map" role="status">
@@ -148,7 +210,7 @@ export default function DesignGallery() {
             >
               <IndonesiaRiskMap
                 className="fix__map"
-                markers={data?.markers ?? []}
+                markers={dashboardData?.markers ?? []}
                 statusLabels={STATUS_LABELS}
               />
             </Suspense>
@@ -158,7 +220,7 @@ export default function DesignGallery() {
                 viewportHeight={DASHBOARD_LAYOUT.viewportHeight}
                 geometry={VERTICAL_GEOMETRY}
                 cardType="provisioning"
-                items={data?.operationalCards ?? []}
+                items={dashboardData?.operationalCards ?? []}
                 autoScroll
               />
             </div>
@@ -168,12 +230,13 @@ export default function DesignGallery() {
                 viewportHeight={DASHBOARD_LAYOUT.viewportHeight}
                 geometry={VERTICAL_GEOMETRY}
                 cardType="finance"
-                items={data?.financeCards ?? []}
+                items={dashboardData?.financeCards ?? []}
                 autoScroll
               />
             </div>
-            <section className="fix__bottom" aria-label="Metric cards">
-              <AnimasiHorizontal duration={32} items={data?.alerts ?? []} />
+            <section className="fix__bottom" aria-label="Metric cards and analytics">
+              <IntegratedAnalyticsPanel analytics={analytics} selectedPeriod={appliedPeriod.mode === "month" ? appliedPeriod.month : appliedPeriod.date} />
+              <AnimasiHorizontal duration={32} items={dashboardData?.alerts ?? []} />
             </section>
           </div>
         </div>
